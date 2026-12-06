@@ -54,8 +54,8 @@ pub mod lockout {
     pub const UNLOCK_KEY: u8 = 0xC5;
     /// `CHG_INHIBIT` (0x7A) bit of the latched lockout (also an addition)
     pub const CHG_INHIBIT_LOCKOUT: u8 = 0x20;
-    /// `LOCK_CLR` pulse, ms (the EPS needs at least 100 ms)
-    pub const PULSE_MS: u64 = 150;
+    /// `LOCK_CLR` pulse, ms (ICD-001 requires at least 200 ms at the interface)
+    pub const PULSE_MS: u64 = 220;
     /// EPS_CLEAR_LOCKOUT's argument
     pub const CODE: [u8; 4] = *b"CHG!";
 }

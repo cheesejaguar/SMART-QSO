@@ -57,7 +57,7 @@ SEPARATOR = re.compile(r"^\|?(\s*:?-{3,}:?\s*\|)+\s*(:?-{3,}:?\s*)?$")
 LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
 ISO = re.compile(r"\b(20\d\d-\d\d-\d\d)\b")
 LREL = re.compile(r"\bL\s*[-−–]\s*(\d+(?:\.\d+)?)\s*(M|months?|d|days?)\b", re.I)
-TBX = re.compile(r"\bTB[DR]\b")
+TBX = re.compile(r"\bTB[DR]\b(?!-[A-Z0-9]+-\d+)")
 
 #: Owner role of each defining document (PROJECT_PLAN §4: every role but the PI is open; the PI holds it until named)
 OWNERS: Dict[str, str] = {
@@ -213,7 +213,7 @@ class Action:
 
 
 def plain(text: str) -> str:
-    """Cell text safe in the register: links to their text, no code or bold marks, no TBD/TBR words."""
+    """Cell text safe in the register, preserving tracked TBD/TBR identifiers."""
     text = LINK.sub(r"\1", text).replace("`", "").replace("**", "")
     text = TBX.sub("(open)", text)
     return re.sub(r"\s+", " ", text).strip().replace("|", "\\|")

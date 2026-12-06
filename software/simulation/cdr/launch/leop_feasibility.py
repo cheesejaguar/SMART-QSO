@@ -152,13 +152,27 @@ def run(out: Path, passes_dir: Path | None) -> dict:
     }
 
     # 4. Venting: volume / vent area <= L
-    v_gross = 0.100 * 0.100 * 0.1135      # m^3, 1U envelope
+    # Nominal screening envelopes. See model.py's battery assembly and stack levels.
+    envelopes_mm = {
+        "gross_1u": (100.0, 100.0, 113.5),
+        "battery_clamp": (71.0, 80.0, 24.0),
+        "heat_spreader_pocket": (100.0, 100.0, 34.8 - (17.6 + 2.0)),
+    }
     limits = {"CDS Rev 14.1 §2.1.9 (50.8 m)": 50.8, "SpaceX UG v11 §4.1.8 (400 m)": 400.0,
               "NRCSD IDD §4.4.2 (MEVR 5080 cm)": 50.8}
-    res["venting"] = {"gross_volume_m3": round(v_gross, 6),
-                      "min_vent_area_mm2": {k: round(v_gross / L * 1e6, 1) for k, L in limits.items()},
-                      "note": "every enclosed sub-volume (battery box, Jetson enclosure, connector backshells) "
-                              "must meet the same ratio on its own"}
+    screens = {}
+    for name, dimensions in envelopes_mm.items():
+        volume_mm3 = round(math.prod(dimensions), 6)
+        # Convert m to mm, then round the minimum area up to 0.01 mm².
+        areas = {source: math.ceil(100.0 * volume_mm3 / (limit_m * 1000.0)) / 100.0
+                 for source, limit_m in limits.items()}
+        screens[name] = {"volume_mm3": volume_mm3, "min_vent_area_mm2": areas}
+    gross = screens.pop("gross_1u")
+    res["venting"] = {"gross_volume_m3": gross["volume_mm3"] / 1e9,
+                      "min_vent_area_mm2": gross["min_vent_area_mm2"],
+                      "candidate_cavities": screens,
+                      "note": "Nominal envelope area screen only. For VI-LV-12, verify each cavity and the "
+                              "gross stack at worst-case tolerances along an unobstructed path to the exterior."}
 
     # 5. Random vibration
     spacex = [(20, 0.01), (50, 0.015), (700, 0.015), (800, 0.03), (925, 0.03), (2000, 0.00644)]

@@ -44,6 +44,9 @@ reviewers or signatures, and its chair decisions C-1 to C-24 bind nothing until 
 Dates: [`mission/SCHEDULE.md`](mission/SCHEDULE.md) (SQSO-SCH-001 Rev E) and the review record §7.3. Design decisions
 D1–D9: [baseline](docs/BASELINE_PARAMETERS.md) §9.
 
+The [launch readiness plan](mission/LAUNCH_READINESS_PLAN.md) ranks the ten next actions, and the
+[independent PDR package](docs/reviews/INDEPENDENT_PDR_PACKAGE.md) identifies the evidence and decisions for the board.
+
 ---
 
 ## Governing Documents

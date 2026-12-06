@@ -302,7 +302,7 @@ CI runs the generator with `--check` and fails if any output is stale. `test_eve
 | 0x0B | FRAM_BYPASS | 4 | operational | Argument `FRM!`: run without the FRAM, accepted only once the FRAM has been declared failed (HK1 `FR=1`; otherwise `NOT_ALLOWED`); the CRC-protected RAM copies of the TX-OFF latch and the operations record are authoritative until the FRAM reads back again or the next reset (SRS-F160, RID SMA-B10). Allowed in every state |
 | 0x10 | EPS_SET_MODE | 1 | operational | 0 = SAFE, 1 = IDLE, 2 = ACTIVE |
 | 0x13 | EPS_GET_TELEMETRY | 0 | operational | |
-| 0x14 | EPS_CLEAR_LOCKOUT | 4 | operational | Argument `CHG!`: clears the EPS's latched recharge lockout by the unlock write (0xC5 to register 0x7D at 0x48) and a LOCK_CLR pulse of 150 ms (SRS-F129) |
+| 0x14 | EPS_CLEAR_LOCKOUT | 4 | operational | Argument `CHG!`: clears the EPS's latched recharge lockout by the unlock write (0xC5 to register 0x7D at 0x48) and a LOCK_CLR pulse of at least 200 ms (SRS-F129, SMART-QSO-ICD-001 §4.6) |
 | 0x15 | EPS_DISABLE_TRACKERS | 1 | operational | Tracker mask, bits 0–3 = T1–T4 off (0 all enabled), written to the EPS controller's TRK_DISABLE (0x8E) with its key 0x96; other bits `INVALID_PARAM` (SRS-F162, RID SMA-B17) |
 | 0x21 | ADCS_DETUMBLE | 0 | operational | |
 | 0x23 | ADCS_GET_ATTITUDE | 0 | operational | |

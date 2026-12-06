@@ -278,7 +278,7 @@ Each Rev A failure-mode group and each mode the CDR added, with what detects it,
 | SRAM upset in live state | SRAM2 parity on read (every static); flash double-bit ECC; the TX-OFF, operations and passivation records checked against RAM every 60 s | NMI: cause recorded, immediate reset, cause logged at the next boot; a disagreeing RAM copy settled toward the safe side (AV-07, SRS-F132, SRS-F133). The stack (SRAM3) is not covered | `test_rf_control`, `test_ops_state`, `test_passivation` (the checks); NMI path: fault injection on the EM (RAD-V6) open |
 | Passivation commanded by mistake or by an attacker (new) | two commands, two keys (operational, then recovery within 600 s) | the arm lapses; the execute alone is refused (SRS-F110) | `test_passivation` |
 | Passivation fire interrupted (eclipse, reset) (new) | sunlight and the fire time; the record and the EPS EOL_STATE at boot | both lines dropped, the fire repeated at the next sunlight, at most 3 attempts; then the final report and TX-OFF latched for good, whether or not the fire was confirmed (SQSO-ICD-013 §6.4 order; SRS-F111, SRS-F112) | `test_passivation`; SIL end-of-life plan |
-| EPS recharge lockout latched (new) | EPS status | cleared only by EPS_CLEAR_LOCKOUT (`CHG!`): the I2C unlock and a LOCK_CLR pulse ≥ 100 ms (EPS-12, SRS-F129) | `test_receiver` (lockout clear) |
+| EPS recharge lockout latched (new) | EPS status | cleared only by EPS_CLEAR_LOCKOUT (`CHG!`) through the I2C unlock and a LOCK_CLR pulse ≥ 200 ms (EPS-12, SRS-F129) | `test_receiver` (lockout clear) |
 
 ---
 

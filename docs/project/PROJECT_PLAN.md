@@ -146,7 +146,7 @@ externally unless its status is evidenced (risk R20).
 |--------|--------|-------|
 | Requirements with a method and a planned event | 100 % | 100 % (VCRM Rev E §3) |
 | Requirements verified with evidence | 100 % of those due before delivery | 0 %; 80 of 487 partly covered by CI tests (VCRM Rev E §3.7) |
-| Open TBD/TBR items (CI-counted) | Downward each month; each with a dated closure | 203 / 32 on 2026-10-27 (`docs/TBD_REGISTER.md`) |
+| Open TBD/TBR items (CI-counted) | Downward each month; each with a dated closure | See the [generated register](../TBD_REGISTER.md) for the current counts and tracked actions |
 | Flight-software line coverage | ≥ 90 % Rust crates (CI gate) | 94.8 % (SQSO-AUD-003 §1.1) |
 | Review RID closure | All severity 1 and 2 before the next gate | CDR 2026 design review: all 412 RIDs dispositioned (SQSO-REV-CDR-002 §7.1) |
 | Schedule float on the critical path | ≥ GOLD Rule 1.06 margin | −11.4 weeks (June 2028); 10.1 against 9.6 weeks (November 2028) |

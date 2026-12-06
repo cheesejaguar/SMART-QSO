@@ -7,8 +7,8 @@
 > in Phase B (pre-PDR), and the independent PDR (2027-01-12) and CDR (2027-09-28) are planned in `mission/SCHEDULE.md`
 > (BASELINE §1). The record is kept as written; its values, statuses, approvals and the dated "superseded" notes in
 > its body are those of their dates and are not to be cited. Still useful for: the January 2026 requirements and
-> design as the funding audit found them; the package for the independent PDR is the schedule's PDR_PKG (to the board
-> by 2026-12-15). Index of the review documents: [README.md](README.md).
+> design as the funding audit found them. The [draft independent PDR package](INDEPENDENT_PDR_PACKAGE.md) follows
+> the distribution deadline in DA-03. Index of the review documents: [README.md](README.md).
 
 > **Funding audit notice (2026-10-14): internal self-assessment, not an independent review.**
 > This record was generated on 2026-01-02 without named independent reviewers, signatures, or a

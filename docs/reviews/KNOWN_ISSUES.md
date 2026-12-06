@@ -200,10 +200,9 @@ Accepted as-is.
 **Affected Files**: `software/ground/tools/beacon_decoder.py`
 
 **Description**:
-The ground decoder is tested only by unit tests (`software/ground/tests/test_beacon_decoder.py`) on frames the flight
-formatters make, fed as hex, as a KISS byte stream and over a local KISS TCP socket; no TNC or radio has been connected
-to it. Compatibility with real TNCs
-is not verified.
+The ground decoder has host tests on frames from the flight formatters, fed as hex, as a KISS byte stream and over
+a local KISS TCP socket (`software/ground/tests/test_beacon_decoder.py`). Compatibility with real TNCs still needs
+hardware evidence.
 
 **Impact**:
 May require tuning for different amateur ground stations.
@@ -215,7 +214,8 @@ KISS protocol is standard; most TNCs should work. Documentation provides configu
 Amateur community uses diverse equipment. Cannot test all configurations. KISS standard ensures basic compatibility.
 
 **Closure Plan**:
-Document any compatibility issues reported by operators post-launch.
+Capture the OBC UART and compare the decoded frame with the console during HIL-030. Repeat through the connected
+TNC and a reference receiver on the EM, and record any station-specific settings in the ground test record.
 
 ---
 

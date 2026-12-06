@@ -30,13 +30,14 @@ controlled documents are in [`docs/DOCUMENT_REGISTER.md`](../DOCUMENT_REGISTER.m
 
 | File | Kind | Status (one line) | Milestone (`mission/SCHEDULE.md`) |
 |------|------|-------------------|-----------------------------------|
+| [`INDEPENDENT_PDR_PACKAGE.md`](INDEPENDENT_PDR_PACKAGE.md) | Current draft | SQSO-REV-PDR-002 Rev A, evidence and decisions for the external board | Independent PDR planned 2027-01-12, package due to the board by 2026-12-29 (DA-03) |
 | [`CDR/CDR_2026_DESIGN_REVIEW.md`](CDR/CDR_2026_DESIGN_REVIEW.md) | Current record | SQSO-REV-CDR-002 Rev B: complete, no open review action; engineering assessment by AI reviewers, not an independent board; design at strong-PDR maturity with CDR-depth analysis (§7.2) | Input to the independent PDR (2027-01-12) and CDR (2027-09-28) |
 | [`CDR/CDR_REVIEW_MINUTES.md`](CDR/CDR_REVIEW_MINUTES.md) | Historical | SQSO-REV-CDR-001: self-assessed CDR minutes of 2026-01-02; "APPROVED" not substantiated; criteria re-assessed by the funding audit | Superseded by SQSO-REV-CDR-002; the CDR itself is 2027-09-28 |
 | [`CDR/CDR_TECHNICAL_BASELINE.md`](CDR/CDR_TECHNICAL_BASELINE.md) | Historical | SQSO-CDR-TB-001 1.3: technical baseline of 2026-01-02; every value superseded by BASELINE Rev E (its own banners) | Superseded; none |
 | [`CDR_PACKAGE.md`](CDR_PACKAGE.md) | Historical | SMART-QSO-CDR-001 1.6: CDR package of 2026-01-02; self-assessment, its PDR-completed claim untrue | Superseded; the CDR data package is prepared for 2027-09-28 |
 | [`CDR_STATUS_SUMMARY.md`](CDR_STATUS_SUMMARY.md) | Historical | SQSO-REV-003 D: status summary of 2026-01-02; its "COMPLETE" and 100 % claims were never true | Superseded; none |
 | [`PDR/PDR_REVIEW_MINUTES.md`](PDR/PDR_REVIEW_MINUTES.md) | Historical | SQSO-REV-PDR-001: self-assessed PDR minutes of 2026-01-02; "Approved" not substantiated | Superseded; the independent PDR is 2027-01-12 |
-| [`PDR_PACKAGE.md`](PDR_PACKAGE.md) | Historical | SMART-QSO-PDR-001 1.4: PDR package of 2026-01-02; self-assessment | Superseded by the PDR data package (task PDR_PKG, to the board by 2026-12-15) |
+| [`PDR_PACKAGE.md`](PDR_PACKAGE.md) | Historical | SMART-QSO-PDR-001 1.4: PDR package of 2026-01-02; self-assessment | See the independent PDR package above |
 | [`SYSTEM_REQUIREMENTS_REVIEW.md`](SYSTEM_REQUIREMENTS_REVIEW.md) | Historical | SQSO-SRR-001 1.2: SRR package of 2026-01-02; no SRR has been held | None: the SRR is not held separately; the PDR (2027-01-12) assesses the open Table G-5 criteria (`docs/project/CDR_CRITERIA_MATRIX.md` §2) |
 | [`SAFETY_REVIEW.md`](SAFETY_REVIEW.md) | Historical | SQSO-SR-001 1.1: safety review of 2026-01-02; closes no hazard. Current: SQSO-SDP-002 (HR-01 to HR-16, none closed) and SQSO-SDP-001 | Superseded; hazard reports go to the integrator with the L − 6 month declaration (task SDHS, `mission/SCHEDULE.md`) |
 | [`VERIFICATION_VALIDATION_PACKAGE.md`](VERIFICATION_VALIDATION_PACKAGE.md) | Historical | SQSO-REV-004 1.3: V&V package of 2026-01-02; nothing verified on hardware. Current: V&V plan SQSO-VVP-001, `RTM.csv`, `VI_REGISTER.md` | Superseded; none |
