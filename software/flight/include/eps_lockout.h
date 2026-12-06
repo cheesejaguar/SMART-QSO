@@ -5,7 +5,8 @@
  * After any cell has been below 2.0 V the EPS latches its charge path off
  * (docs/hardware/EPS_DESIGN.md §3.3). EPS_CLEAR_LOCKOUT (0x14, argument the
  * ASCII code "CHG!") writes the unlock key to the EPS controller (register
- * 0x7D at 0x48) and pulses GPIO_PIN_LOCK_CLR high for 150 ms; the EPS clears
+ * 0x7D at 0x48) and pulses GPIO_PIN_LOCK_CLR high for at least 200 ms per
+ * ICD-001; the EPS clears
  * the lockout only with both. Send it only after the ground has reviewed
  * the cell history.
  *

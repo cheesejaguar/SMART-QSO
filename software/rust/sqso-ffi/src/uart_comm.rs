@@ -216,7 +216,17 @@ mod port {
     }
 
     /// Wait until the output is sent
-    pub(super) fn drain(fd: c_int) {
+    pub(super) fn drain(fd: c_int, config: &UartConfig) {
+        // Darwin waits for the master to read a PTY's queued output. The SIL model
+        // reads it after this executive pass returns, so draining here would deadlock.
+        if cfg!(target_os = "macos")
+            && config
+                .device()
+                .strip_prefix(b"/dev/ttys")
+                .is_some_and(|suffix| !suffix.is_empty() && suffix.iter().all(u8::is_ascii_digit))
+        {
+            return;
+        }
         // SAFETY: plain descriptor
         if unsafe { libc::tcdrain(fd) } != 0 {
             report!(|out: &mut LineWriter<'_>| {
@@ -235,6 +245,12 @@ mod port {
 
     /// Whether the descriptor is still a working terminal
     pub(super) fn healthy(fd: c_int) -> bool {
+        let mut poll = libc::pollfd { fd, events: libc::POLLIN, revents: 0 };
+        // SAFETY: one live poll descriptor and a zero timeout.
+        let ready = unsafe { libc::poll(&mut poll, 1, 0) };
+        if ready > 0 && (poll.revents & (libc::POLLHUP | libc::POLLERR | libc::POLLNVAL)) != 0 {
+            return false;
+        }
         // SAFETY: termios is plain data
         let mut tty: libc::termios = unsafe { core::mem::zeroed() };
         // SAFETY: tty is a valid termios
@@ -285,7 +301,7 @@ mod port {
         unsafe { c::hal_uart_write(JETSON, data.as_ptr(), data.len()) == rc::OK }
     }
 
-    pub(super) fn drain(_fd: core::ffi::c_int) {}
+    pub(super) fn drain(_fd: core::ffi::c_int, _config: &UartConfig) {}
 
     /// Read what has arrived, without waiting
     pub(super) fn read(_fd: core::ffi::c_int, buf: &mut [u8]) -> Option<usize> {
@@ -458,7 +474,7 @@ pub unsafe extern "C" fn uart_send(data: *const c_char, len: usize) -> i32 {
                 return rc::IO;
             }
         }
-        port::drain(u.fd);
+        port::drain(u.fd, &u.config);
         rc::OK
     })
     .unwrap_or(rc::BUSY)

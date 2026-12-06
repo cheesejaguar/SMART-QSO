@@ -14,7 +14,7 @@
  *   loss-of-contact inhibit no longer silences the beacon but TX-OFF still
  *   does; a carrier ends it and the inhibit applies again;
  * - EPS_CLEAR_LOCKOUT: wrong code refused; the unlock written over I2C and
- *   LOCK_CLR pulsed for at least 100 ms.
+ *   LOCK_CLR pulsed long enough to meet the ICD-001 minimum of 200 ms.
  *
  * @requirement SRS-F115 Hung-receiver recovery by a brief power cycle, never during a pass
  * @requirement SRS-F116 Evidence that the command receiver has failed
@@ -195,10 +195,10 @@ static void test_lockout_clear(void **state)
     assert_int_equal(hal_i2c_write_read(I2C_BUS_0, 0x48U, &reg, 1U, &v, 1U), SMART_QSO_OK);
     assert_int_equal(v, 0xC5U);
     assert_true(hal_gpio_get(GPIO_PIN_LOCK_CLR));
-    smart_qso_sim_advance_ms(100U);
+    smart_qso_sim_advance_ms(199U);
     eps_lockout_poll();
-    assert_true(hal_gpio_get(GPIO_PIN_LOCK_CLR)); /* at least 100 ms */
-    smart_qso_sim_advance_ms(60U);
+    assert_true(hal_gpio_get(GPIO_PIN_LOCK_CLR));
+    smart_qso_sim_advance_ms(21U);
     eps_lockout_poll();
     assert_false(hal_gpio_get(GPIO_PIN_LOCK_CLR));
     assert_false(eps_lockout_pulsing());

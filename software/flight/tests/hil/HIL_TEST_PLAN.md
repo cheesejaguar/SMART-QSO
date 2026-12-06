@@ -138,6 +138,12 @@ Planned; none of these exists yet. The scripts that exist are the three probe sc
 | HIL-032 | Jetson Protocol | Payload request/response | Response within timeout |
 | HIL-033 | Fallback Mode | Jetson timeout | Fallback beacon used |
 
+For HIL-030, export the USART2 TX capture as UART data bytes. Run
+`python3 software/ground/tools/beacon_decoder.py --kiss-file usart2.bin` from the repository root and compare the
+source address and information field with the debug console. Archive the input bytes and JSON decode with the
+analyzer settings and console log. In this capture the FCS is absent because the OBC sends the TNC the frame
+before the TNC appends the FCS.
+
 ### 3.5 Timing Tests
 
 | ID | Test | Description | Pass Criteria |

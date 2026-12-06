@@ -94,6 +94,10 @@ def test_no_tbd_words_are_copied(tmp_path):
     assert "TBD" not in items["V-TST-3"].criterion
 
 
+def test_tracked_tbr_reference_is_preserved():
+    assert g.plain("TBR-MRD-002 replaced the TBD wording") == "TBR-MRD-002 replaced the (open) wording"
+
+
 def test_check_fails_when_stale_and_passes_after_write(tmp_path):
     root = repo(tmp_path)
     assert g.main(["--check"], root=root) == 1

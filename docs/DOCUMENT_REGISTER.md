@@ -122,6 +122,7 @@ tagged baseline. The first configuration baseline tag is to be created when PDR 
 | SQSO-LL-001 | SMART-QSO Lessons Learned | `docs/project/LESSONS_LEARNED.md` | 1.2 | Living document |
 | SQSO-MAP-001 | SMART-QSO Mission Assurance Plan | `docs/project/MISSION_ASSURANCE_PLAN.md` | 2.1 | Draft |
 | SQSO-PM-001 | Project Plan | `docs/project/PROJECT_PLAN.md` | D | Draft |
+| SQSO-LRP-001 | SMART-QSO launch readiness plan | `mission/LAUNCH_READINESS_PLAN.md` | A | Working plan before the independent PDR |
 | SQSO-PM-002 | CDR Governing Framework, Tailoring and Criteria Compliance Matrix | `docs/project/CDR_CRITERIA_MATRIX.md` | C | Draft |
 | SMART-QSO-SEMP-001 | Systems Engineering Management Plan (SEMP) | `docs/project/SEMP.md` | 2.3 | Draft |
 | SQSO-REG-001 | IARU Satellite Frequency Coordination — Status | `docs/regulatory/IARU_COORDINATION.md` | G | Draft |
@@ -151,6 +152,7 @@ tagged baseline. The first configuration baseline tag is to be created when PDR 
 | SQSO-LRR-001 | SMART-QSO Launch Readiness Review Package | `docs/reviews/LAUNCH_READINESS_REVIEW.md` | 1.1 | Template |
 | SQSO-MOR-001 | SMART-QSO Mission Operations Review Package | `docs/reviews/MISSION_OPERATIONS_REVIEW.md` | 1.1 | Template |
 | SQSO-REV-PDR-001 | SMART-QSO Preliminary Design Review (PDR) | `docs/reviews/PDR/PDR_REVIEW_MINUTES.md` | — | Self-assessment record; no independent PDR held |
+| SQSO-REV-PDR-002 | SMART-QSO independent Preliminary Design Review package | `docs/reviews/INDEPENDENT_PDR_PACKAGE.md` | A | Draft for board appointment and package preparation |
 | SMART-QSO-PDR-001 | SMART-QSO Preliminary Design Review (PDR) Package | `docs/reviews/PDR_PACKAGE.md` | 1.4 | Self-assessment; not an independent review (its notice) |
 | SQSO-PSR-001 | SMART-QSO Post-Environmental Review Package | `docs/reviews/POST_ENVIRONMENTAL_REVIEW.md` | 1.2 | Template |
 | SQSO-PER-001 | SMART-QSO Pre-Environmental Review Package | `docs/reviews/PRE_ENVIRONMENTAL_REVIEW.md` | 1.2 | Template |
@@ -176,6 +178,7 @@ tagged baseline. The first configuration baseline tag is to be created when PDR 
 | SMART-QSO-SRS-001 | Software Requirements Specification (SRS) | `docs/software/SOFTWARE_REQUIREMENTS.md` | 1.14 | Draft |
 | SQSO-SRS-TNC-001 | RF Board TNC Firmware: Software Requirements Specification | `docs/software/TNC_FIRMWARE_REQUIREMENTS.md` | B | Draft; 67 requirements, 25 safety-critical; firmware not written (finding P3A-03) |
 | SQSO-SRS-EPSC-001 | EPS Controller Firmware: Software Requirements Specification | `docs/software/EPS_CONTROLLER_FIRMWARE_REQUIREMENTS.md` | B | Draft; 62 requirements, 20 safety-critical; firmware not written (finding P3A-03) |
+| SQSO-SDD-BOARD-001 | RF TNC and EPS controller preliminary firmware design | `docs/software/BOARD_FIRMWARE_DESIGN.md` | A | Proposed independent PDR input, DA-22 open |
 | SQSO-FSW-012 | NPR 7150.2D Requirements Mapping and Compliance Matrix (Class C) | `docs/software/NPR7150_COMPLIANCE_MATRIX.md` | D | Draft |
 | SMART-QSO-STP-001 | Software Test Plan (STP) | `docs/software/SOFTWARE_TEST_PLAN.md` | 1.4 | Draft |
 | SQSO-SVD-001 | Software Version Description | `docs/software/SOFTWARE_VERSION_DESCRIPTION.md` | E | Draft |

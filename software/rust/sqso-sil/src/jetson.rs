@@ -27,7 +27,9 @@
 //!   would.
 
 use std::ffi::CStr;
-use std::os::fd::RawFd;
+use std::io;
+use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
+use std::ptr;
 
 use sqso_protocol::jetson::{self, FromObc, LineRx, Status};
 
@@ -125,7 +127,7 @@ pub struct Stats {
 
 /// The Jetson payload model
 pub struct Jetson {
-    master: RawFd,
+    master: OwnedFd,
     device: String,
     rx: LineRx,
     state: State,
@@ -154,38 +156,46 @@ pub struct Jetson {
 
 impl Jetson {
     /// Open the pseudo-terminal; the flight software opens [`Jetson::device`]
-    pub fn open(seed: u64) -> std::io::Result<Jetson> {
-        // SAFETY: plain libc calls on a descriptor this function owns
-        unsafe {
-            let master = libc::posix_openpt(libc::O_RDWR | libc::O_NOCTTY);
-            if master < 0 || libc::grantpt(master) != 0 || libc::unlockpt(master) != 0 {
-                return Err(std::io::Error::last_os_error());
-            }
-            let mut name = [0 as libc::c_char; 128];
-            if libc::ptsname_r(master, name.as_mut_ptr(), name.len()) != 0 {
-                return Err(std::io::Error::last_os_error());
-            }
-            let flags = libc::fcntl(master, libc::F_GETFL);
-            let _ = libc::fcntl(master, libc::F_SETFL, flags | libc::O_NONBLOCK);
-            let device = CStr::from_ptr(name.as_ptr()).to_string_lossy().into_owned();
-            Ok(Jetson {
-                master,
-                device,
-                rx: LineRx::new(),
-                state: State::Off,
-                uptime_s: 0.0,
-                pending: None,
-                temp_c: 20.0,
-                power_w: 0.0,
-                burst_w: BURST_W.0,
-                rail_s: 0.0,
-                rng: seed | 1,
-                reject_fraction: BAD_TEXT_FRACTION,
-                burst: None,
-                bursts: Vec::new(),
-                stats: Stats::default(),
-            })
+    pub fn open(seed: u64) -> io::Result<Jetson> {
+        let (mut master_fd, mut slave_fd) = (-1, -1);
+        // SAFETY: both output pointers are live. The optional name, terminal settings and window size are absent.
+        let result =
+            unsafe { libc::openpty(&mut master_fd, &mut slave_fd, ptr::null_mut(), ptr::null_mut(), ptr::null_mut()) };
+        if result != 0 {
+            return Err(io::Error::last_os_error());
         }
+        // SAFETY: openpty transferred ownership of both descriptors on success.
+        let (master, slave) = unsafe { (OwnedFd::from_raw_fd(master_fd), OwnedFd::from_raw_fd(slave_fd)) };
+        let mut name = [0 as libc::c_char; 128];
+        // SAFETY: the slave is open and name is writable for name.len() bytes.
+        let result = unsafe { libc::ttyname_r(slave.as_raw_fd(), name.as_mut_ptr(), name.len()) };
+        if result != 0 {
+            return Err(io::Error::from_raw_os_error(result));
+        }
+        // SAFETY: ttyname_r wrote a NUL-terminated string on success.
+        let device = unsafe { CStr::from_ptr(name.as_ptr()) }.to_string_lossy().into_owned();
+        // SAFETY: master is open and these fcntl operations take integer flags.
+        let flags = unsafe { libc::fcntl(master.as_raw_fd(), libc::F_GETFL) };
+        if flags < 0 || unsafe { libc::fcntl(master.as_raw_fd(), libc::F_SETFL, flags | libc::O_NONBLOCK) } < 0 {
+            return Err(io::Error::last_os_error());
+        }
+        Ok(Jetson {
+            master,
+            device,
+            rx: LineRx::new(),
+            state: State::Off,
+            uptime_s: 0.0,
+            pending: None,
+            temp_c: 20.0,
+            power_w: 0.0,
+            burst_w: BURST_W.0,
+            rail_s: 0.0,
+            rng: seed | 1,
+            reject_fraction: BAD_TEXT_FRACTION,
+            burst: None,
+            bursts: Vec::new(),
+            stats: Stats::default(),
+        })
     }
 
     /// The slave side's path (for `$UART_DEVICE`)
@@ -219,7 +229,7 @@ impl Jetson {
 
     fn send(&mut self, line: &[u8]) {
         // SAFETY: line is a live slice; the master is open
-        let _ = unsafe { libc::write(self.master, line.as_ptr().cast(), line.len()) };
+        let _ = unsafe { libc::write(self.master.as_raw_fd(), line.as_ptr().cast(), line.len()) };
     }
 
     /// Drain what the OBC wrote (also while off: the line is dead then)
@@ -228,7 +238,7 @@ impl Jetson {
         let mut buf = [0u8; 1024];
         loop {
             // SAFETY: buf is live; the master is open and non-blocking
-            let n = unsafe { libc::read(self.master, buf.as_mut_ptr().cast(), buf.len()) };
+            let n = unsafe { libc::read(self.master.as_raw_fd(), buf.as_mut_ptr().cast(), buf.len()) };
             let Ok(n) = usize::try_from(n) else { break };
             if n == 0 {
                 break;
@@ -370,12 +380,5 @@ impl Jetson {
         if let Ok(n) = jetson::status(&s, &mut out) {
             self.send(&out[..n]);
         }
-    }
-}
-
-impl Drop for Jetson {
-    fn drop(&mut self) {
-        // SAFETY: the master descriptor is this model's, closed once
-        let _ = unsafe { libc::close(self.master) };
     }
 }

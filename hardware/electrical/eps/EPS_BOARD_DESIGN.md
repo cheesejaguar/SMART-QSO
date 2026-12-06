@@ -662,7 +662,7 @@ GND. OBC pins as allocated in SQSO-ICX-001 §3.1 and §4 (Version D; where they 
 | 31 | BURN_W2B | out | high = burn | **PE7** | wing 2 resistor B |
 | 32 | EOL_ARM | out | rising edge sets the arm latch while the EPS controller's EOL_KEY is high, low at reset | **PF4** | passivation arm (with PASSIVATE_ARM and the keyed I2C sequence) |
 | 33 | EOL_FIRE | out | high = fire (hold ≥ 60 s), low at reset | **PG1** | passivation fire (PASSIVATE_EXECUTE) |
-| 34 | LOCK_CLR | out | high pulse ≥ 100 ms with the controller's UNLOCK | **PF5** | recharge-lockout clear |
+| 34 | LOCK_CLR | out | high pulse overlapping the controller's UNLOCK by ≥ 100 ms (ICD-001 specifies the OBC pulse and sequence) | **PF5** | recharge-lockout clear |
 | 36, 39 | VBAT_MTQ | power out (EPS) | VBAT 11.2–16.4 V, ≤ 0.23 A, limit 0.32–0.40 A | OBC DRV8876 VM | SW11 on ADCS_EN |
 | 37 | VSW1_RB | analog in | VBAT_SW1 / 6 | **PA1** (ADC1_IN6) | SW1 output readback (RID AV-06) |
 | 38 | 3V3_RTC | power out (EPS) | 3V3_AO through 1.0 kΩ, ≤ 2 µA, always on | OBC RV-3028-C7 VDD | mission clock supply (RID AV-10) |
