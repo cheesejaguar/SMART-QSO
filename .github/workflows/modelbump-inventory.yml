@@ -1,0 +1,117 @@
+name: ModelBump inventory
+
+on:
+  push:
+    branches: [codex/modelbump-inventory]
+  workflow_dispatch:
+  schedule:
+    - cron: "46 16 * * 2" # Tuesday UTC
+
+permissions:
+  contents: read
+
+jobs:
+  inventory:
+    if: >-
+      github.repository == 'cheesejaguar/SMART-QSO' &&
+      (github.event_name == 'push' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the triggering commit as data
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: source
+          persist-credentials: false
+
+      # The composite's plan input has no offline flag. Use its locked CLI
+      # from a separate checkout. Do not install or run application code.
+      - name: Check out reviewed ModelBump
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: cheesejaguar/ModelBump
+          ref: 494f11798d071a6075ae4ac2d1e7c25a35845d99
+          path: tool
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        with:
+          version: "0.13.9"
+          enable-cache: false
+          github-token: ""
+
+      - name: Scan and plan offline without changing files
+        shell: bash
+        working-directory: tool
+        run: |
+          set -euo pipefail
+          umask 077
+          uv sync --locked --no-dev --no-editable
+          out=$(mktemp -d "$RUNNER_TEMP/modelbump.XXXXXXXX")
+          export MODELBUMP_CACHE_DIR="$out/cache"
+          cat > "$out/scope.yml" <<'YAML'
+          version: 1
+          catalog:
+            sources: [openrouter]
+          updates:
+            - paths: ["software/payload/agent.py", "software/payload/ansible/**"]
+          exclude: ["**/tests/**", "**/test/**", "**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/*_test.go", "**/vendor/**", "**/docs/**", "**/*.md"]
+          YAML
+          args=(-C ../source --config "$out/scope.yml" --offline --json)
+          .venv/bin/modelbump scan "${args[@]}" > "$out/scan.json"
+          .venv/bin/modelbump plan "${args[@]}" > "$out/plan.json"
+          git -C ../source diff --quiet HEAD --
+
+          # Raw JSON stays in runner temp. Report only counts and catalog IDs.
+          .venv/bin/python -I - "$out" <<'PY'
+          import json, os, re, sys
+          from pathlib import Path
+          from modelbump.config import load_config
+          from modelbump.scanner import list_files, read_text, repository_file
+
+          out = Path(sys.argv[1])
+          rows = json.loads((out / "scan.json").read_text())
+          plan = json.loads((out / "plan.json").read_text())
+          if plan["references"] != len(rows):
+              sys.exit("Inventory changed during planning.")
+
+          # A literal outside the catalog can be a local alias or endpoint.
+          # Count candidates privately. Never infer replacements from syntax.
+          root = Path("../source").resolve()
+          config = load_config(root, out / "scope.yml")
+          literal = re.compile(r"""(?i)\b(?:DEFAULT_MODEL\s*=)\s*["']([\w./:@-]{2,150})["']""")
+          known = {row["slug"] for row in rows}
+          unknown = set()
+          for rel in list_files(root):
+              if not config.rule_for(rel) or "node_modules" in Path(rel).parts:
+                  continue
+              path = repository_file(root, rel)
+              if path:
+                  unknown.update(literal.findall(read_text(path) or ""))
+          unknown -= known
+          if not known and not unknown:
+              sys.exit("No model literals found. Review the inventory scope.")
+
+          def label(value):
+              return value if re.fullmatch(r"[A-Za-z0-9./:_-]{1,128}", value) else "redacted"
+
+          changes = plan["changes"]
+          retired = sum(row["model"]["status"] == "retired" for row in rows)
+          deprecated = sum(row["model"]["status"] == "deprecated" for row in rows)
+          warnings = sum(f["level"] == "warning" for f in plan["findings"])
+          pairs = sorted({(label(c["from"]), label(c["to"])) for c in changes})
+          lines = [
+              "## ModelBump · offline inventory",
+              f"{len(rows)} references in {len({r['path'] for r in rows})} files · {len(known)} recognized IDs",
+              f"{deprecated} deprecated references · {retired} retired references · {warnings} plan warnings",
+              f"{len(unknown)} possible custom or unrecognized literals (heuristic, review locally)",
+              f"{len(changes)} proposed edits across {len(pairs)} catalog pairs · no changes applied",
+          ]
+          lines.extend(f"- `{a}` → `{b}`" for a, b in pairs[:20])
+          lines.append("Catalog suggestions only. Verify provider support, pricing keys, comparisons and application quality before migrating.")
+          report = "\n\n".join(lines)
+          print(report)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as stream:
+              print(report, file=stream)
+          PY
